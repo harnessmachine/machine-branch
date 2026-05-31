@@ -1,0 +1,4 @@
+interface:
+  display_name: "Machine Branch"
+  short_description: "Automatic local branch guard for Codex"
+  default_prompt: "Use $machine-branch before non-trivial work to inspect git state and automatically move the task to a safer local branch when needed."

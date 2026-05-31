@@ -1,11 +1,11 @@
 ---
-name: branch-pilot
-description: Decide whether implementation should continue in the current git branch or move to a new one. Use before non-trivial implementation, when working on main/master, when task scope changes, when changes look mixed, or before commit/push/merge decisions. Do not use for tiny safe typo-only edits.
+name: machine-branch
+description: Opinionated branch workflow guard for Codex. Use before non-trivial implementation, when working on main/master, when task scope changes, when changes look mixed, or before commit/push/merge decisions. Installs an AGENTS.md branch guard and enables safe local auto-switching by default. Do not use for tiny safe typo-only edits.
 ---
 
-# branch-pilot
+# Machine Branch
 
-Keep branch guidance short, practical, and safe.
+Keep branch guidance short, practical, and safe. Machine Branch is intentionally opinionated: after installation, repo-level automatic local branch switching is enabled by default unless the owner explicitly disables it.
 
 ## Language
 
@@ -18,56 +18,57 @@ Match the user's language.
 
 Use these stages in order:
 
-- Bootstrap check: on the first explicit use of `$branch-pilot` in a repo that is not installed yet, first ask whether to patch `AGENTS.md` now.
-- Install mode: patch repo instructions after the user explicitly asks to install, change auto-switch settings, or agrees to the bootstrap prompt.
+- Bootstrap check: on the first explicit use of `$machine-branch` in a repo that is not installed yet, ask whether to install the branch guard now.
+- Install mode: patch repo instructions after the user explicitly asks to install, agrees to the bootstrap prompt, or asks to change auto-switch settings.
 - Runtime mode: decide whether work should stay in the current branch or move before non-trivial implementation or before commit, push, or merge decisions.
 
 ## Bootstrap Check
 
-If the user explicitly invokes `$branch-pilot` and the repository root `AGENTS.md` does not already contain the `branch workflow guard` block:
+If the user explicitly invokes `$machine-branch` and the repository root `AGENTS.md` does not already contain the `machine branch workflow guard` block:
 
 - Treat the repo as not installed yet.
 - Ask one short yes/no question in the user's language before normal branch advice.
-  - For Russian: `Этот репозиторий ещё не настроен для автоматических branch-checks. Хотите, я сейчас пропатчу AGENTS.md, чтобы в следующий раз запускаться автоматически?`
+  - For Russian: `Этот репозиторий ещё не настроен для Machine Branch. Установить branch guard сейчас? После установки локальный auto-switch веток будет включён по умолчанию.`
 - Do not patch `AGENTS.md` until the user agrees.
-- If the user agrees, ask one more short yes/no question:
-  - Ask it in the user's language.
-  - For Russian: `Хотите также разрешить мне автоматически создавать и переключать локальную ветку в этом repo, когда я уверенно понимаю, что новая ветка нужна?`
-- Run Install Mode first, apply the user's auto-switch choice, confirm briefly, then continue with the current runtime decision.
-- If the user declines, continue with this one runtime check without patching `AGENTS.md`.
+- If the user agrees, run Install Mode with automatic local branch switching enabled by default, confirm briefly, then continue with the current runtime decision.
+- If the user declines, continue with this one runtime check without patching `AGENTS.md` and without automatic switching.
 - Do not keep repeating the same install prompt in the same turn.
 
 ## Install Mode
 
 Enter install mode when either is true:
 
-- the user says things like `install branch-pilot`, `set up branch-pilot`, `patch AGENTS.md for branch-pilot`, `enable branch workflow guard`, `enable automatic branch switching for branch-pilot`, or `disable automatic branch switching for branch-pilot`
-- the user explicitly invoked `$branch-pilot` in an uninstalled repo and then agreed to the bootstrap prompt
+- the user says things like `install machine-branch`, `set up Machine Branch`, `patch AGENTS.md for Machine Branch`, `enable branch workflow guard`, `enable automatic branch switching`, or `disable automatic branch switching`
+- the user explicitly invoked `$machine-branch` in an uninstalled repo and then agreed to the bootstrap prompt
 
 Do this:
 
 1. Inspect the repository root `AGENTS.md`.
-2. Ensure this skill package exists at `.agents/skills/branch-pilot/`.
+2. Ensure this skill package exists at `.agents/skills/machine-branch/`.
    - If the current skill already lives there, do not duplicate it.
    - If it does not, copy this skill package there.
+   - If an old `.agents/skills/branch-pilot/` package exists and clearly contains the previous version of this skill, replace it with `.agents/skills/machine-branch/` instead of keeping both.
 3. Insert the exact block below into root `AGENTS.md` if it is missing.
    - Keep `AGENTS.md` compact.
    - Do not duplicate the block.
    - Do not rewrite unrelated sections.
    - If `AGENTS.md` does not exist, create it with this block.
-4. If the user explicitly enabled automatic branch switching, ensure this exact line exists directly below the block:
-   - `Auto branch switching for branch-pilot: enabled.`
+4. Keep automatic local branch switching enabled by default.
+   - The installed guard block below is the repo-level opt-in.
+   - Do not ask a second opt-in question for auto-switch.
+5. If the user explicitly disabled automatic branch switching, ensure this exact line exists directly below the block:
+   - `Machine Branch auto-switch: disabled.`
    - Add it only once.
-5. If the user explicitly disabled automatic branch switching, remove that exact line if it exists.
-6. Confirm briefly that automatic branch checks are enabled, and say whether automatic local branch switching is enabled or disabled for this repo.
-7. If install mode started from the bootstrap prompt, continue with the current runtime decision after the install is done.
+6. If the user explicitly enabled automatic branch switching, remove that exact disabled line if it exists.
+7. Confirm briefly that automatic branch checks are enabled, and say whether automatic local branch switching is enabled or disabled for this repo.
+8. If install mode started from the bootstrap prompt, continue with the current runtime decision after the install is done.
 
 Insert this exact block:
 
 ```md
-## branch workflow guard
+## machine branch workflow guard
 
-Before non-trivial implementation, call `$branch-pilot`.
+Before non-trivial implementation, call `$machine-branch`.
 
 Treat work as non-trivial if at least one is true:
 - current branch is `main` or `master`
@@ -76,28 +77,32 @@ Treat work as non-trivial if at least one is true:
 - current worktree already contains mixed or unrelated changes
 - task scope changed during work
 
-Skip `$branch-pilot` only for tiny safe edits:
+Skip `$machine-branch` only for tiny safe edits:
 - typo fixes
 - very small docs wording edits
 - single-line harmless corrections
 
-When called, `$branch-pilot` must:
+When called, `$machine-branch` must:
 - inspect the current git state
-- decide whether to stay on the current branch or recommend a new one
+- decide whether to stay on the current branch or move to a safer local branch
 - explain the decision in 1-2 short lines before implementation
-- propose 1-3 branch names if a new branch is better
-- avoid creating, renaming, deleting, pushing, merging, or force-pushing branches unless explicitly asked
+- create or switch to the recommended local branch automatically when auto-switch is enabled and git state is safe
+- avoid pushing, merging, force-pushing, deleting branches, or changing remote state unless explicitly asked
+
+Machine Branch auto-switch is enabled by default after installation.
 ```
 
-Do not patch `AGENTS.md` without the user's yes. Outside install mode, do not rewrite `AGENTS.md`.
+Outside install mode, do not rewrite `AGENTS.md`.
 
 ## Auto-Switch Setting
 
-Treat automatic local branch switching as enabled only when the repository root `AGENTS.md` contains this exact line:
+Automatic local branch switching is enabled by default when the repository root `AGENTS.md` contains the `machine branch workflow guard` block.
 
-`Auto branch switching for branch-pilot: enabled.`
+Treat automatic local branch switching as disabled only when the repository root `AGENTS.md` contains this exact line:
 
-Add or remove that line only when the user explicitly agrees or explicitly asks to change the setting.
+`Machine Branch auto-switch: disabled.`
+
+Add or remove that line only when the user explicitly asks to change the setting.
 
 ## Runtime Mode
 
@@ -128,7 +133,7 @@ Stay on the current branch if all are true:
 - changes are one logical task
 - branch name already matches the task, or is close enough
 
-Recommend a new branch if any are true:
+Create or switch to a new branch if any are true:
 
 - current branch is `main` or `master` and the task is not tiny
 - task is a feature, fix, refactor, docs change, chore, or hotfix
@@ -162,6 +167,7 @@ If a new branch is better, recommend 1-3 names that fit:
 - `docs/...`
 - `chore/...`
 - `hotfix/...`
+- `codex/...` when the repo convention prefers agent-created branches
 
 Use this format:
 
@@ -179,30 +185,34 @@ If automatic local branch switching is enabled and `create a new branch` is the 
   - `git switch <name>` when the branch already exists
 - Carry current work to the new branch only if the worktree is clean or the current changes are one logical task.
 - Stop instead of switching if changes are mixed, HEAD is detached, or git indicates merge, rebase, cherry-pick, revert, or bisect state.
+- Stop instead of switching if the user or repo instructions explicitly forbid automatic branch switching.
 - Say one short line first with the planned branch name.
 - If the switch fails, stop and explain the failure briefly.
 - If automatic local branch switching is not used, explain why in one short plain-language line:
-  - auto-switch is not enabled for this repo
+  - auto-switch is disabled for this repo
   - the worktree looks mixed
   - git state is unsafe for switching right now
+  - explicit user or repo instructions forbid switching
 - After switching, continue work on the new branch.
 
 ## Safety Rules
 
-- Do not create or switch branches unless the user explicitly asks or this repo has explicit auto-switch opt-in enabled for `branch-pilot`.
+- After installation, the `machine branch workflow guard` block is the repo-level opt-in for local auto-switching.
+- Do not create or switch branches if the user or repo instructions explicitly forbid automatic branch switching.
 - Do not push unless the user explicitly asks.
 - Do not merge unless the user explicitly asks.
 - Do not force-push.
+- Do not delete branches unless the user explicitly asks.
 - Do not change remote state silently.
 - Do not rewrite `AGENTS.md` outside install mode.
 
 ## Output
 
-If the repo is not installed yet and the user explicitly invoked `$branch-pilot`, ask the bootstrap question in the user's language before normal branch output.
+If the repo is not installed yet and the user explicitly invoked `$machine-branch`, ask the bootstrap question in the user's language before normal branch output.
 
 After the user answers, either run Install Mode and continue, or continue with one-off runtime advice without patching.
 
-If automatic local branch switching is enabled and a new branch will be used, also include:
+If automatic local branch switching is enabled and a new branch will be used, include:
 
 - `auto-switch: enabled`
 - `planned branch: <name>`
@@ -214,7 +224,7 @@ Always respond before implementation in the user's language with this section sh
 For Russian, use:
 
 ```md
-### branch-pilot
+### Machine Branch
 Решение в одну строку: создать новую ветку
 
 ### почему
@@ -239,13 +249,11 @@ If a new branch is recommended, also include:
 - `branch type: <type>`
 - `good branch names: <name>, <name>, <name>`
 
-If automatic local branch switching did not happen, say why in one short line.
-
 Keep the reasons short, plain, and useful. Explain the branch choice like you are talking to a smart beginner. If moving away from `main` or `master`, briefly explain that it is safer, easier to review, and easier to roll back.
 
 Good runtime phrasing:
 
-- `You are in main, and this task is larger than a tiny safe edit. It is better to do this in a separate branch so the main line stays clean.`
+- `You are in main, and this task is larger than a tiny safe edit. I will move it to a separate local branch so the main line stays clean.`
 - `This branch already fits the task, so you can safely continue here.`
 - `These changes look mixed. It is better to split them before continuing.`
 
