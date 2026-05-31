@@ -1,68 +1,61 @@
-# branch-pilot [![en](https://img.shields.io/badge/lang-en-blue.svg)](README.md) [![ru](https://img.shields.io/badge/lang-ru-green.svg)](README.ru.md)
+# Machine Branch [![en](https://img.shields.io/badge/lang-en-blue.svg)](README.md) [![ru](https://img.shields.io/badge/lang-ru-green.svg)](README.ru.md)
 
-> A lightweight Codex branch workflow guard that tells you when to stay, branch out, or split mixed work before implementation.
+> An opinionated Codex branch workflow guard that automatically moves non-trivial work to a safer local branch after installation.
 
-`branch-pilot` is a standalone repository for one Codex skill with one clear job: look at the current git state right before non-trivial work, then give a short practical branch decision in plain language.
+`Machine Branch` is a standalone Codex skill with one clear job: inspect the current git state before non-trivial work, decide whether the task belongs in the current branch, and automatically create or switch to a safer local branch when the repo is installed and git state is safe.
 
 ## What It Does
 
 - checks the current branch, status, diff stats, and recent commits
 - warns when non-trivial work is happening in `main` or `master`
-- suggests 1-3 branch names when a new branch is the safer choice
-- can optionally create and switch to that safer local branch after explicit repo-level opt-in
+- creates or switches to a safer local branch by default after installation
+- refuses to switch when the worktree is mixed or git is in an unsafe state
 - speaks in the user's language and can stay fully in Russian for Russian chats
 - tells you to split work when the current changes look mixed
-- stays brief, practical, and beginner-friendly
+- never pushes, merges, force-pushes, deletes branches, or changes remote state silently
 
 ## Who It Is For
 
-- beginners who are still shaky with Git
-- vibe-coders who want safer defaults without a Git lecture
+- beginners who want safer Git defaults without a Git lecture
+- vibe-coders who want Codex to keep work out of `main`
 - solo builders who do not want to mix multiple tasks in one branch
-- Codex users who want branch guidance before risky implementation
+- Codex users who want automatic local branch hygiene before risky implementation
 
 ## Install In Codex
-
-Step 1: install the skill into Codex.
 
 Ask Codex:
 
 ```text
-Use $skill-installer to install https://github.com/podznakom/branch-pilot/tree/main/skills/branch-pilot
+Use $skill-installer to install https://github.com/harnessmachine/machine-branch/tree/main/skills/machine-branch
 ```
 
 Manual install:
 
 ```bash
-cp -R skills/branch-pilot ~/.codex/skills/
+cp -R skills/machine-branch ~/.codex/skills/
 ```
 
 Restart Codex after installation.
 
 ## First Use In A Repo
 
-Step 2: the first time you explicitly use `branch-pilot` in a repository, it should notice if that repo is not set up yet and ask whether to patch `AGENTS.md` now.
-
-Example:
+The first explicit use in a repository can bootstrap the repo-level guard:
 
 ```text
-Use $branch-pilot to check whether this work should stay on the current branch.
+Use $machine-branch to check this branch decision.
 ```
 
-If you say yes to the prompt, it does two things:
+If the repo is not set up yet, Machine Branch asks whether to install the guard now. If you say yes, it:
 
-- ensures `.agents/skills/branch-pilot/` exists in that repo
-- patches the repo root `AGENTS.md` so Codex calls `$branch-pilot` automatically before non-trivial work
+- ensures `.agents/skills/machine-branch/` exists in that repo
+- patches the repo root `AGENTS.md` so Codex calls `$machine-branch` before non-trivial work
+- enables automatic local branch switching by default
 
-It should also ask whether you want automatic local branch switching for this repo. If you opt in, `branch-pilot` may create and switch to the recommended local branch later when the branch decision is clear and the worktree is safe.
-
-You can still say `install branch-pilot`, `set up branch-pilot`, or `patch AGENTS.md for branch-pilot` directly if you want the install path on purpose.
-
-After that, you usually do not need to mention it manually.
+There is no second opt-in prompt for auto-switching. Installing the guard is the repo-level opt-in. You can later disable local auto-switching by asking Codex to disable Machine Branch auto-switch for that repo.
 
 ## What Happens During Runtime
 
-After the repo is set up, `branch-pilot` quickly inspects the current git state and answers with a short decision:
+After the repo is set up, Machine Branch quickly inspects the current git state and answers with a short decision:
 
 - stay on current branch
 - create a new branch
@@ -70,41 +63,39 @@ After the repo is set up, `branch-pilot` quickly inspects the current git state 
 - ready to commit
 - ready for PR later
 
-If a new branch is better, it also suggests 1-3 concrete branch names.
+When a new branch is better and auto-switching is enabled, it creates or switches to the recommended local branch automatically if git state is safe.
 
-If automatic local branch switching is enabled for the repo, it may create and switch to the recommended local branch without asking again each time. It still does not touch remotes.
-
-If it recommends a new branch but does not switch, it should say why in plain language: auto-switch is off for this repo, the worktree is mixed, or git state is unsafe right now.
+It stops instead of switching when the worktree looks mixed, HEAD is detached, a merge/rebase/cherry-pick/revert/bisect is in progress, or repo/user instructions explicitly forbid automatic branch switching.
 
 ## What It Does Not Do Automatically
 
-- create or switch branches by default
-- commit
-- push
-- merge
+- push changes
+- open pull requests
+- merge branches
 - force-push
+- delete branches
 - change remote state silently
+- override explicit user or repo instructions that forbid automatic branch switching
 
 ## Example Output
 
 ```md
-### branch-pilot
+### Machine Branch
 One-line decision: create a new branch
 
 ### why
 - You are in `main`.
 - This task is larger than a tiny safe edit.
-- A separate branch is safer and easier to review.
+- I will move it to a separate local branch so the main line stays clean.
 
 ### do this now
-Ask me to create one of these and continue there.
-- branch type: feature
-- good branch names: feature/auth-form-cleanup, feature/login-error-states, feature/form-validation-pass
+auto-switch: enabled
+planned branch: feature/auth-form-cleanup
 ```
 
 ## Repository Layout
 
-- [skills/branch-pilot](./skills/branch-pilot/) - the installable skill
+- [skills/machine-branch](./skills/machine-branch/) - the installable skill
 - [README.md](./README.md) - English overview
 - [README.ru.md](./README.ru.md) - Russian overview
 
@@ -113,7 +104,7 @@ Ask me to create one of these and continue there.
 - keeps `main` and `master` cleaner
 - reduces accidental mixed branches
 - makes review and rollback easier
-- gives plain-language guidance without slowing normal work
+- gives safe branch hygiene without slowing normal work
 
 ## License
 
